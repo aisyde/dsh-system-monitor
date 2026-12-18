@@ -19,6 +19,17 @@
 - 存储：`statfs()` 统计根文件系统（Linux `/`，Windows 系统盘），不是所有挂载盘之和。
 - 指标由 DSH Host 通过认证接口 `GET /api/local-system-monitor/metrics` 返回，仅在本机 Host 与浏览器之间传输。
 
+## 系统要求与限制
+
+插件不依赖发行版、桌面环境或 Linux 专用二进制，凡能运行 DSH 的 Linux（Node.js 24.22.3+，x86_64 / ARM64 等架构）均可使用。以下环境差异会影响读数：
+
+- **内存**：优先读取 `/proc/meminfo` 的 `MemTotal` / `MemAvailable`。内核低于 3.14、`/proc` 未挂载或该字段不可读时，回退到 Node 的 `os.totalmem()` / `os.freemem()`；此时“剩余”是空闲内存，不含可回收缓存，数值可能偏小。
+- **存储**：只统计根文件系统 `/`。`/` 不存在、`statfs('/')` 失败或 rootfs 为只读/特殊文件系统时，存储卡片可能显示错误；其他挂载盘、Docker volume、网络盘不计入。
+- **容器 / WSL**：指标来自 Node 进程可见的命名空间。容器内存限制不一定体现在 `os.totalmem()` 中，CPU 与存储也可能反映宿主或镜像层，具体取决于 cgroup 与挂载方式。
+- **CPU**：`os.cpus()` 依赖 `/proc/stat`。极简容器中 `/proc` 未挂载或 CPU 信息不可用时，CPU 可能显示 `0%`、逻辑核心数为 `0`。
+- **文件系统**：`statfs` 支持 ext4、XFS、Btrfs、overlayfs 等常规 Linux 文件系统；FUSE、NFS、CIFS 等网络/用户态文件系统返回的容量可能不准确。
+- **权限**：读取 `/proc/meminfo` 和执行 `statfs('/')` 通常不需要 root；受限容器（只读 `/proc`、seccomp 限制）可能只能得到回退值或错误。
+
 ## 安装
 
 ### 通过插件管理器
@@ -83,5 +94,16 @@ Features:
 - One shared poller for the panel and the composer pill.
 
 The metrics endpoint is authenticated by DSH Connection and stays between the local Host and the browser. Storage covers the root filesystem only.
+
+## Linux requirements and limits
+
+Runs on any Linux that can run DSH (Node.js 24.22.3+), including x86_64 and ARM64; no distribution-specific binaries or desktop environment are required. Environment differences affect the readings:
+
+- **Memory**: `/proc/meminfo` `MemTotal` / `MemAvailable` is preferred. Older kernels or a restricted `/proc` fall back to `os.totalmem()` / `os.freemem()`; in that case "available" is free memory without reclaimable cache and may look smaller.
+- **Storage**: root filesystem `/` only. Other mounts, Docker volumes, and network shares are excluded. A missing `/` or a failing `statfs('/')` surfaces as an error in the storage card.
+- **Containers / WSL**: values reflect the Node process's namespace. cgroup memory limits may not appear in `os.totalmem()`, and CPU/storage may reflect the host or image depending on cgroup and mount setup.
+- **CPU**: `os.cpus()` relies on `/proc/stat`. Minimal containers without `/proc` may report `0%` and `0` logical cores.
+- **Filesystems**: Node `statfs` works with ext4, XFS, Btrfs, and overlayfs; FUSE, NFS, and CIFS may report inaccurate capacity.
+- **Permissions**: reading `/proc/meminfo` and calling `statfs('/')` normally needs no root; restricted containers (read-only `/proc`, seccomp) may fall back or return an error.
 
 Install by adding this directory as a local DSH plugin bundle, then restart DSH if it was skipped during an upgrade. Open the right-sidebar guide and choose **System monitor**.
