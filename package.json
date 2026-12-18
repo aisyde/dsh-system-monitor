@@ -1,0 +1,53 @@
+{
+  "name": "@local/dsh-system-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A compact right-sidebar dashboard for local CPU, memory, and storage usage.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "system-monitor",
+    "cpu",
+    "memory",
+    "storage"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aisyde/dsh-system-monitor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aisyde/dsh-system-monitor/issues"
+  },
+  "homepage": "https://github.com/aisyde/dsh-system-monitor#readme",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "LICENSE",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

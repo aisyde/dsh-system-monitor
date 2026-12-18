@@ -1,0 +1,4 @@
+- insert:
+    - id: local-system-monitor
+      name: '@local/dsh-system-monitor'
+      config: {}

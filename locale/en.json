@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "System monitor",
+    "description": "Shows local CPU, memory, and root-filesystem storage used, total, and available values with usage trends in the right sidebar, plus the three usage percentages in the composer stats row beside token speed, cache hit, and context usage. Refreshes every 60 seconds by default, with an adjustable interval and manual refresh; metrics stay between the current DSH Host and browser."
+  }
+}
